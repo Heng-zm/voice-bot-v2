@@ -2860,6 +2860,7 @@ def _web_broadcast_job_rows_html(csrf: str | None = None, *, include_actions: bo
     with _WEB_BROADCAST_JOBS_LOCK:
         jobs = list(reversed(list(_WEB_BROADCAST_JOBS.items())))
     rows = []
+    no_controls_html = '<span class="muted">-</span>'
     for jid, row in jobs:
         sent = int(row.get("sent") or 0)
         failed = int(row.get("failed") or 0)
@@ -2880,7 +2881,7 @@ def _web_broadcast_job_rows_html(csrf: str | None = None, *, include_actions: bo
             f"<td><span class='nowrap'>{sent}/{total}</span><br>{_web_progress_bar(processed, total)}</td>"
             f"<td>{blocked}</td><td>{failed}</td>"
             f"<td>{_web_h(_web_dt(row.get('started_at') or row.get('created_at') or ''))}</td>"
-            f"<td><div class='actions job-controls'>{controls or '<span class=\"muted\">-</span>'}</div></td></tr>"
+            f"<td><div class='actions job-controls'>{controls or no_controls_html}</div></td></tr>"
         )
     return "".join(rows) or '<tr><td colspan=7><div class="empty">No jobs yet.</div></td></tr>'
 
