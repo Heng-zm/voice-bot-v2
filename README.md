@@ -68,4 +68,3 @@ uvicorn main:app --host 0.0.0.0 --port $PORT
 ## Latest bug-fix pass
 
 See `BUGFIX_REPORT.md` for the latest import-safety, PTB lifecycle, webhook validation, admin coroutine, and config fallback fixes.
-# voice-bot-v2

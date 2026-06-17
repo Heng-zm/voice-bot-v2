@@ -430,10 +430,24 @@ class _LocalProxy:
         return object.__getattribute__(self, "_ctx").get()
 
     def __getattr__(self, name):
-        return getattr(self._get_current_object(), name)
+        obj = self._get_current_object()
+        # Flask session supports attribute-style flags such as
+        # ``session.permanent``. Starlette sessions are plain dicts, so map
+        # attribute access to dict keys to keep the compatibility layer from
+        # crashing during admin login.
+        if isinstance(obj, dict) and name in obj:
+            return obj[name]
+        return getattr(obj, name)
 
     def __setattr__(self, name, value):
-        setattr(self._get_current_object(), name, value)
+        obj = self._get_current_object()
+        # Fix FastAPI/Starlette session compatibility: ``session.permanent = True``
+        # must not call setattr(dict, ...), which raises AttributeError and breaks
+        # POST /admin/login on Render. Store it as a harmless session key instead.
+        if isinstance(obj, dict):
+            obj[name] = value
+            return
+        setattr(obj, name, value)
 
     def __getitem__(self, key):
         return self._get_current_object()[key]
@@ -594,11 +608,18 @@ def get_flashed_messages(with_categories: bool = False):
 
 
 def url_for(endpoint: str, **params: Any) -> str:
+    clean = {k: str(v) for k, v in params.items() if v is not None}
     try:
-        clean = {k: str(v) for k, v in params.items() if v is not None}
         return str(app_flask.fastapi.url_path_for(endpoint, **clean))
     except Exception:
-        return "/" + endpoint.replace("web_admin_", "admin/").replace("_", "-")
+        # FastAPI url_path_for raises if query-only params are passed, e.g.
+        # url_for("web_admin_login", next="/admin"). Retry with no extras and
+        # append the extras as a query string so redirects keep their target.
+        try:
+            base = str(app_flask.fastapi.url_path_for(endpoint))
+        except Exception:
+            base = "/" + endpoint.replace("web_admin_", "admin/").replace("_", "-")
+        return base + (("?" + urlencode(clean, doseq=True)) if clean else "")
 
 
 class FastAPICompatApp:

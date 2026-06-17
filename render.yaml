@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: telegram-tts-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /readyz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: RENDER
+        value: "true"
+      - key: WEB_TRUST_PROXY
+        value: "true"
+      - key: WEB_COOKIE_SECURE
+        value: "true"
+      - key: WEB_COOKIE_SAMESITE
+        value: lax
+      - key: APP_TIMEZONE
+        value: Asia/Phnom_Penh
+      - key: APP_TIMEZONE_ALIAS
+        value: ICT
+      - key: APP_TIMEZONE_UTC_LABEL
+        value: UTC+7
+      - key: BOT_MODE
+        value: POLLING
+      - key: TELEGRAM_CONCURRENT_UPDATES
+        value: "4"
+      - key: TELEGRAM_CONNECTION_POOL_SIZE
+        value: "16"
+      - key: HTTP_MAX_CONNECTIONS
+        value: "50"
+      - key: HTTP_MAX_KEEPALIVE_CONNECTIONS
+        value: "10"
+      - key: MAX_CONCURRENT_TTS_USERS
+        value: "3"
+      - key: MAX_CONCURRENT_AI
+        value: "2"
+      - key: MAX_CONCURRENT_BROADCAST
+        value: "2"
+      - key: WEB_SECRET_KEY
+        generateValue: true
+      - key: TELEGRAM_WEBHOOK_SECRET_TOKEN
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: ADMIN_WEB_PASSWORD
+        sync: false
